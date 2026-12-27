@@ -22,7 +22,7 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px 14px;
+  gap: 10px 16px;
   padding: 10px 14px;
   background: #dfd3bc;
   border-bottom: 1px solid #c6b699;
@@ -35,6 +35,7 @@ body {
   gap: 6px;
   font-size: 14px;
   font-weight: 500;
+  user-select: none;
 }
 
 .ctrl select {
@@ -48,7 +49,34 @@ body {
   cursor: pointer;
 }
 
+.ctrl-slider input[type="range"] {
+  width: 120px;
+  accent-color: #b93829;
+  cursor: pointer;
+}
+
+.tiles-readout {
+  min-width: 158px;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: #4f4130;
+  white-space: nowrap;
+}
+
+.ctrl-toggle {
+  cursor: pointer;
+}
+
+.ctrl-toggle input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: #b93829;
+  cursor: pointer;
+  margin: 0;
+}
+
 .ctrl select:focus-visible,
+.ctrl input:focus-visible,
 #generateBtn:focus-visible {
   outline: 2px solid #1f6e9f;
   outline-offset: 1px;
@@ -63,6 +91,7 @@ body {
   border: 1px solid #8e261a;
   border-radius: 5px;
   cursor: pointer;
+  user-select: none;
 }
 
 #generateBtn:hover {
@@ -91,13 +120,20 @@ body {
   user-select: none;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 680px) {
   .toolbar {
     gap: 8px 10px;
     padding: 8px 10px;
   }
   .ctrl {
     font-size: 13px;
+  }
+  .ctrl-slider input[type="range"] {
+    width: 96px;
+  }
+  .tiles-readout {
+    min-width: auto;
+    font-size: 12px;
   }
   .ctrl select,
   #generateBtn {

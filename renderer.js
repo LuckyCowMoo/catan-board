@@ -1,4 +1,4 @@
-// SVG Renderer for Catan 6th-Edition Board, Sea Frame, Harbors, Number Discs, and Pieces
+// SVG Renderer for Catan 6th-Edition Board, Sea Frame, Lakes, Harbors, Number Discs, and Pieces
 
 import { HEX_R, PIPS } from './generator.js';
 
@@ -18,7 +18,6 @@ function fmt(n) {
 }
 
 function computeOuterFramePolygon(vertices) {
-  // Compute 6 half-plane lines p . n_m = c_m enclosing all vertices with uniform SEA_MARGIN
   const c = SIDE_NORMALS.map((n) => {
     let maxProj = -Infinity;
     for (const v of vertices) {
@@ -28,7 +27,6 @@ function computeOuterFramePolygon(vertices) {
     return maxProj + SEA_MARGIN;
   });
 
-  // Intersect consecutive lines (m - 1 + 6) % 6 and m to get the 6 outer hexagon corners
   const corners = [];
   for (let m = 0; m < 6; m++) {
     const prev = (m + 5) % 6;
@@ -45,11 +43,7 @@ function computeOuterFramePolygon(vertices) {
 }
 
 function buildPuzzleSeamPath(vStart, sideIdx, lineOffsets) {
-  // Project from coastal notch vertex outward along side normal to outer frame edge
   const prevSide = (sideIdx + 5) % 6;
-  // Choose normal of the outer frame edge this seam sits on
-  // Seam at start of Base Piece `sideIdx` sits near the end of `prevSide` outer edge;
-  // Expansion seams along `sideIdx` sit on `sideIdx` outer edge.
   let bestSide = sideIdx;
   let minDist = Infinity;
   for (const cand of [prevSide, sideIdx]) {
@@ -66,7 +60,6 @@ function buildPuzzleSeamPath(vStart, sideIdx, lineOffsets) {
   const endX = vStart.x + n.x * dist;
   const endY = vStart.y + n.y * dist;
 
-  // Clockwise tangent direction along the frame border (puzzle tab points clockwise)
   const tx = -n.y;
   const ty = n.x;
 
@@ -86,10 +79,34 @@ function buildPuzzleSeamPath(vStart, sideIdx, lineOffsets) {
   return `M ${fmt(vStart.x)} ${fmt(vStart.y)} L ${fmt(p1x)} ${fmt(p1y)} Q ${fmt(c1x)} ${fmt(c1y)} ${fmt(midX)} ${fmt(midY)} Q ${fmt(c2x)} ${fmt(c2y)} ${fmt(p2x)} ${fmt(p2y)} L ${fmt(endX)} ${fmt(endY)}`;
 }
 
+function renderLakeHex(h, pts, clipId) {
+  // Flipped-over Catan tile rendered as a painterly inland lake matching the 6th-Edition sea frame
+  const innerPts = (scale) =>
+    h.corners
+      .map((p) => `${fmt(h.x + (p.x - h.x) * scale)},${fmt(h.y + (p.y - h.y) * scale)}`)
+      .join(' ');
+
+  return `
+    <g class="hex-tile hex-lake">
+      <g clip-path="url(#${clipId})">
+        <!-- Deep ocean water backing (like the back of a flipped Catan hex tile) -->
+        <rect x="${fmt(h.x - HEX_R)}" y="${fmt(h.y - HEX_R)}" width="${fmt(HEX_R * 2)}" height="${fmt(HEX_R * 2)}" fill="url(#oceanPattern)"/>
+        <!-- Organic shallow-water inner ring & soft foam ripples -->
+        <g filter="url(#lakeWave)">
+          <polygon points="${innerPts(0.95)}" fill="none" stroke="#e0b77f" stroke-width="18" stroke-linejoin="round"/>
+          <polygon points="${innerPts(0.89)}" fill="none" stroke="#eef9fc" stroke-width="10" stroke-linejoin="round" opacity="0.72"/>
+          <polygon points="${innerPts(0.82)}" fill="none" stroke="#5cc2d6" stroke-width="12" stroke-linejoin="round" opacity="0.45"/>
+        </g>
+        <!-- Crisp sandy tile rim matching neighboring land tiles -->
+        <polygon points="${pts}" fill="none" stroke="#e0b77f" stroke-width="12" stroke-linejoin="round"/>
+      </g>
+      <polygon points="${pts}" fill="none" stroke="#8d6b42" stroke-opacity="0.72" stroke-width="1.8" stroke-linejoin="round"/>
+    </g>`;
+}
+
 function renderPortResourceIcon(type) {
   switch (type) {
     case 'forest':
-      // Stacked brown timber logs with light end-grain
       return `
         <g transform="translate(0,-6)">
           <rect x="-11" y="1" width="17" height="5.5" rx="2.5" fill="#6b3e1e" stroke="#3b200d" stroke-width="0.9"/>
@@ -100,7 +117,6 @@ function renderPortResourceIcon(type) {
           <circle cx="8" cy="-0.75" r="2.7" fill="#efd0a3" stroke="#3b200d" stroke-width="0.9"/>
         </g>`;
     case 'hills':
-      // Terracotta clay bricks
       return `
         <g transform="translate(0,-5)">
           <polygon points="-11,2 -1,-2 6,2 -4,6" fill="#b93c22" stroke="#53180b" stroke-width="0.9"/>
@@ -110,7 +126,6 @@ function renderPortResourceIcon(type) {
           <polygon points="3,0 13,-4 13,0 3,4" fill="#b0391f" stroke="#53180b" stroke-width="0.9"/>
         </g>`;
     case 'pasture':
-      // Fluffy white sheep
       return `
         <g transform="translate(0,-5)">
           <line x1="-6" y1="5" x2="-6" y2="9.5" stroke="#2d241e" stroke-width="1.6" stroke-linecap="round"/>
@@ -124,7 +139,6 @@ function renderPortResourceIcon(type) {
           <ellipse cx="8.8" cy="0.5" rx="3.2" ry="2.5" fill="#2f2620"/>
         </g>`;
     case 'fields':
-      // Golden wheat sheaf
       return `
         <g transform="translate(0,-5)">
           <path d="M -6,8 Q -4,0 -8,-7 M -2,8 Q -1,-1 -3,-8 M 2,8 Q 1,-1 3,-8 M 6,8 Q 4,0 8,-7" stroke="#c58a18" stroke-width="1.8" fill="none" stroke-linecap="round"/>
@@ -135,7 +149,6 @@ function renderPortResourceIcon(type) {
           <rect x="-4.5" y="2" width="9" height="2.6" rx="1" fill="#a8431d"/>
         </g>`;
     case 'mountains':
-      // Faceted grey ore rock
       return `
         <g transform="translate(0,-5)">
           <polygon points="-10,5 -6,-4 1,-7 9,-3 11,5 2,8" fill="#7c7d82" stroke="#2f3034" stroke-width="1"/>
@@ -178,7 +191,6 @@ function renderHarbor(hb, vertices, edges) {
   const boatX = e.mx + nx * 53;
   const boatY = e.my + ny * 53;
 
-  // Piers extend from near v1 and v2 slightly angled toward the harbor bay
   const pierLen = 28;
   const d1x = (e.mx + nx * 42) - v1.x;
   const d1y = (e.my + ny * 42) - v1.y;
@@ -201,15 +213,11 @@ function renderHarbor(hb, vertices, edges) {
       ${renderPier(v1.x, v1.y, p1EndX, p1EndY)}
       ${renderPier(v2.x, v2.y, p2EndX, p2EndY)}
       <g transform="translate(${fmt(boatX)},${fmt(boatY)})">
-        <!-- Wake ripple -->
         <ellipse cx="0" cy="19" rx="22" ry="5.5" fill="rgba(235,250,255,0.45)"/>
-        <!-- Wooden merchant hull -->
         <path d="M -22,12 Q 0,25 23,12 L 17,19 Q 0,26 -17,19 Z" fill="#6f3f1d" stroke="#341b09" stroke-width="1.2"/>
         <path d="M -19,12 Q 0,18 19,12" fill="none" stroke="#b98550" stroke-width="1.4"/>
-        <!-- Mast & pennant -->
         <line x1="0" y1="-26" x2="0" y2="14" stroke="#4a2810" stroke-width="2.2" stroke-linecap="round"/>
         <polygon points="0,-26 10,-23 0,-20" fill="#c93127"/>
-        <!-- Square-rigged cream sail -->
         <path d="M -19,-18 Q 0,-20 19,-18 L 17,11 Q 0,13 -17,11 Z" fill="#f5dfb4" stroke="#8b683b" stroke-width="1.3"/>
         <line x1="-20" y1="-18" x2="20" y2="-18" stroke="#5b3516" stroke-width="1.8" stroke-linecap="round"/>
         ${iconSvg}
@@ -264,62 +272,102 @@ function renderRoad(placement, vertices, edges) {
   const vHome = vertices[placement.vertexIdx];
   const vOther = e.v1 === placement.vertexIdx ? vertices[e.v2] : vertices[e.v1];
 
-  // Offset slightly away from the settlement center so road meets the house cleanly
   const dx = vOther.x - vHome.x;
   const dy = vOther.y - vHome.y;
   const len = Math.hypot(dx, dy) || 1;
   const ux = dx / len;
   const uy = dy / len;
 
-  const startDist = 17;
-  const endDist = len - 9;
+  const startDist = 20;
+  const endDist = len - 6;
   const cx = vHome.x + ux * ((startDist + endDist) * 0.5);
   const cy = vHome.y + uy * ((startDist + endDist) * 0.5);
-  const rLen = Math.max(22, endDist - startDist);
+  const rLen = Math.max(28, endDist - startDist);
   let ang = (Math.atan2(dy, dx) * 180) / Math.PI;
-  // Keep 3D bevel extrusion facing downward on screen
   if (ang > 90 || ang < -90) ang += 180;
 
   const c = placement.color;
-  const h = 10.5;
+  const h = 13.5;
   const halfL = rLen * 0.5;
+  const contrastHalo = c.id === 'white' ? 'rgba(25,18,12,0.75)' : 'rgba(255,252,240,0.88)';
 
   return `
     <g class="road" transform="translate(${fmt(cx)},${fmt(cy)}) rotate(${fmt(ang)})" filter="url(#pieceShadow)">
-      <!-- 3D wooden bar side & top -->
-      <rect x="${fmt(-halfL)}" y="${fmt(-h * 0.5 + 3)}" width="${fmt(rLen)}" height="${fmt(h)}" rx="2.2"
-        fill="${c.side}" stroke="${c.stroke}" stroke-width="1.5"/>
-      <rect x="${fmt(-halfL)}" y="${fmt(-h * 0.5 - 1)}" width="${fmt(rLen)}" height="${fmt(h - 1.5)}" rx="2"
-        fill="${c.top}" stroke="${c.stroke}" stroke-width="1.4"/>
+      <!-- High-contrast outer rim so dark roads pop against forests and mountains -->
+      <rect x="${fmt(-halfL - 1.5)}" y="${fmt(-h * 0.5 - 2)}" width="${fmt(rLen + 3)}" height="${fmt(h + 6)}" rx="3.5"
+        fill="${contrastHalo}" opacity="0.92"/>
+      <!-- 3D wooden road side & top -->
+      <rect x="${fmt(-halfL)}" y="${fmt(-h * 0.5 + 3)}" width="${fmt(rLen)}" height="${fmt(h)}" rx="2.4"
+        fill="${c.side}" stroke="${c.stroke}" stroke-width="1.8"/>
+      <rect x="${fmt(-halfL)}" y="${fmt(-h * 0.5 - 1.5)}" width="${fmt(rLen)}" height="${fmt(h - 1.5)}" rx="2.2"
+        fill="${c.top}" stroke="${c.stroke}" stroke-width="1.7"/>
+    </g>`;
+}
+
+function renderStartingCardsBadge() {
+  // Crisp fanned 3-card icon (no cramped dark circle) so starting-resource settlements read instantly
+  return `
+    <g class="cards-badge" transform="translate(23, -15)">
+      <g transform="rotate(-24) translate(-6, -8)">
+        <rect x="0" y="0" width="11" height="15" rx="2" fill="#e24a33" stroke="#1b1207" stroke-width="1.8"/>
+        <rect x="2" y="2" width="7" height="11" rx="0.8" fill="none" stroke="#fff4d6" stroke-width="0.9" opacity="0.85"/>
+      </g>
+      <g transform="rotate(-2) translate(-5.5, -9)">
+        <rect x="0" y="0" width="11" height="15" rx="2" fill="#2d9e49" stroke="#1b1207" stroke-width="1.8"/>
+        <rect x="2" y="2" width="7" height="11" rx="0.8" fill="none" stroke="#fff4d6" stroke-width="0.9" opacity="0.85"/>
+      </g>
+      <g transform="rotate(20) translate(-4.5, -8)">
+        <rect x="0" y="0" width="11" height="15" rx="2" fill="#f3c130" stroke="#1b1207" stroke-width="1.8"/>
+        <rect x="2" y="2" width="7" height="11" rx="0.8" fill="none" stroke="#fffdf5" stroke-width="0.9" opacity="0.9"/>
+      </g>
     </g>`;
 }
 
 function renderSettlement(placement, vertices) {
   const v = vertices[placement.vertexIdx];
   const c = placement.color;
-  // Official 6th-Edition rulebook convention: bold dark outline around the settlement that grants starting resource cards
-  const outerStrokeWidth = placement.isStartingHand ? 5.6 : 1.7;
-  const outerStrokeColor = placement.isStartingHand ? '#14100e' : c.stroke;
   const resText = placement.resources
     .map((r) => ({ forest: 'Wood', hills: 'Brick', pasture: 'Sheep', fields: 'Wheat', mountains: 'Ore' }[r] || r))
     .join(', ');
-  const tip = `${c.name}: ${placement.pips} pips (${resText || 'Coast'})${placement.isStartingHand ? ' — Starting cards' : ''}`;
+  const tip = `${c.name}: ${placement.pips} pips (${resText || 'Coast'})${placement.isStartingHand ? ' — Starting resource cards' : ''}`;
+
+  // Subtle contrast rim so every color pops immediately off all terrains
+  const houseHalo = c.id === 'white' ? '#1c150e' : '#fffaf0';
+
+  const startRing = placement.isStartingHand
+    ? `
+      <!-- High-visibility golden emblem behind starting-resource settlements -->
+      <circle cx="0" cy="0" r="32" fill="#ffd93d" opacity="0.30"/>
+      <circle cx="0" cy="0" r="27" fill="rgba(255, 224, 92, 0.28)" stroke="#1b1207" stroke-width="6.8"/>
+      <circle cx="0" cy="0" r="27" fill="none" stroke="#ffd83b" stroke-width="3.6"/>`
+    : `
+      <circle cx="0" cy="0" r="21" fill="rgba(255,250,238,0.16)" stroke="${houseHalo}" stroke-width="2" opacity="0.72"/>`;
+
+  const houseStroke = placement.isStartingHand ? '#140d07' : c.stroke;
+  const cardsBadge = placement.isStartingHand ? renderStartingCardsBadge() : '';
 
   return `
-    <g class="settlement" transform="translate(${fmt(v.x)},${fmt(v.y - 2)})" filter="url(#pieceShadow)">
+    <g class="settlement${placement.isStartingHand ? ' is-start-hand' : ''}" transform="translate(${fmt(v.x)},${fmt(v.y - 1)})" filter="url(#pieceShadow)">
       <title>${tip}</title>
-      <!-- Outer silhouette for crisp rulebook bold-outline highlight on starting-cards settlement -->
-      <polygon points="-14,11 -14,-2 -3,-14 7,-14 15,-4 15,9 5,13"
-        fill="${c.fill}" stroke="${outerStrokeColor}" stroke-width="${outerStrokeWidth}" stroke-linejoin="round"/>
-      <!-- Isometric right wall -->
-      <polygon points="5,13 15,9 15,-4 5,0"
-        fill="${c.side}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
-      <!-- Isometric sloped roof -->
-      <polygon points="-3,-14 7,-14 15,-4 5,0"
-        fill="${c.top}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
-      <!-- Front pentagonal house gable -->
-      <polygon points="-14,11 -14,-2 -3,-14 5,0 5,13"
-        fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+      ${startRing}
+      <g transform="scale(1.26) translate(0, -1)">
+        <!-- Crisp outer separation halo -->
+        <polygon points="-14,11 -14,-2 -3,-14 7,-14 15,-4 15,9 5,13"
+          fill="${c.fill}" stroke="${placement.isStartingHand ? '#ffe066' : houseHalo}" stroke-width="${placement.isStartingHand ? 4.4 : 3.4}" stroke-linejoin="round"/>
+        <!-- Crisp dark silhouette outline -->
+        <polygon points="-14,11 -14,-2 -3,-14 7,-14 15,-4 15,9 5,13"
+          fill="${c.fill}" stroke="${houseStroke}" stroke-width="2.1" stroke-linejoin="round"/>
+        <!-- Isometric right wall -->
+        <polygon points="5,13 15,9 15,-4 5,0"
+          fill="${c.side}" stroke="${houseStroke}" stroke-width="1.35" stroke-linejoin="round"/>
+        <!-- Isometric sloped roof -->
+        <polygon points="-3,-14 7,-14 15,-4 5,0"
+          fill="${c.top}" stroke="${houseStroke}" stroke-width="1.35" stroke-linejoin="round"/>
+        <!-- Front pentagonal house gable -->
+        <polygon points="-14,11 -14,-2 -3,-14 5,0 5,13"
+          fill="${c.fill}" stroke="${houseStroke}" stroke-width="1.35" stroke-linejoin="round"/>
+      </g>
+      ${cardsBadge}
     </g>`;
 }
 
@@ -329,7 +377,6 @@ export function renderBoardSVG(state) {
 
   const { corners: frameCorners, lineOffsets } = computeOuterFramePolygon(vertices);
 
-  // Compute SVG viewBox enclosing the outer sea frame cleanly
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   for (const pt of frameCorners) {
     if (pt.x < minX) minX = pt.x;
@@ -351,42 +398,46 @@ export function renderBoardSVG(state) {
     })
     .join(' ');
 
-  // Clip paths and hex images
   let clipDefs = '';
   let hexLayers = '';
   let tokenLayers = '';
   let robberPlaced = false;
 
-  const imgBox = (HEX_R * 280) / 266; // Calibrated to match 266px hex radius inside 560px asset
+  const imgBox = (HEX_R * 280) / 266;
 
   for (let i = 0; i < hexes.length; i++) {
     const h = hexes[i];
     const t = terrains[i];
     const num = numbers[i];
     const pts = h.corners.map((p) => `${fmt(p.x)},${fmt(p.y)}`).join(' ');
+    const clipId = `hexClip${i}`;
 
-    clipDefs += `<clipPath id="hexClip${i}"><polygon points="${pts}"/></clipPath>`;
-    hexLayers += `
-      <g class="hex-tile">
-        <image href="assets/${t}.jpg"
-          x="${fmt(h.x - imgBox)}" y="${fmt(h.y - imgBox)}"
-          width="${fmt(imgBox * 2)}" height="${fmt(imgBox * 2)}"
-          preserveAspectRatio="xMidYMid slice"
-          clip-path="url(#hexClip${i})"/>
-        <polygon points="${pts}" fill="none" stroke="#9b7546" stroke-opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
-      </g>`;
+    clipDefs += `<clipPath id="${clipId}"><polygon points="${pts}"/></clipPath>`;
+
+    if (t === 'lake') {
+      hexLayers += renderLakeHex(h, pts, clipId);
+    } else {
+      hexLayers += `
+        <g class="hex-tile">
+          <image href="assets/${t}.jpg"
+            x="${fmt(h.x - imgBox)}" y="${fmt(h.y - imgBox)}"
+            width="${fmt(imgBox * 2)}" height="${fmt(imgBox * 2)}"
+            preserveAspectRatio="xMidYMid slice"
+            clip-path="url(#${clipId})"/>
+          <polygon points="${pts}" fill="none" stroke="#9b7546" stroke-opacity="0.58" stroke-width="1.6" stroke-linejoin="round"/>
+        </g>`;
+    }
 
     if (t === 'desert') {
       if (!robberPlaced) {
         tokenLayers += renderRobber(h.x, h.y);
         robberPlaced = true;
       }
-    } else if (num > 0) {
+    } else if (t !== 'lake' && num > 0) {
       tokenLayers += renderNumberDisc(h.x, h.y, num);
     }
   }
 
-  // Puzzle seams on the sea frame
   let seamPaths = '';
   let sideTracker = 0;
   for (const sm of seams) {
@@ -401,7 +452,6 @@ export function renderBoardSVG(state) {
       <path d="${d}" fill="none" stroke="rgba(10, 42, 68, 0.62)" stroke-width="1.6"/>`;
   }
 
-  // Coastal rocks accents at every second concave notch
   let coastRocks = '';
   for (let i = 0; i < coastSteps.length; i++) {
     const prev = coastSteps[(i + coastSteps.length - 1) % coastSteps.length];
@@ -418,13 +468,11 @@ export function renderBoardSVG(state) {
     }
   }
 
-  // Harbors
   let harborLayers = '';
   for (const hb of harbors) {
     harborLayers += renderHarbor(hb, vertices, edges);
   }
 
-  // Roads first, then settlements on top (sorted by y so 3D isometric overlap looks natural)
   const sortedSettlements = settlements
     .slice()
     .sort((a, b) => vertices[a.vertexIdx].y - vertices[b.vertexIdx].y);
@@ -460,11 +508,15 @@ export function renderBoardSVG(state) {
           <feTurbulence type="fractalNoise" baseFrequency="0.026" numOctaves="3" seed="11" result="noise"/>
           <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
+        <filter id="lakeWave" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.038" numOctaves="3" seed="7" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
         <filter id="discShadow" x="-25%" y="-25%" width="150%" height="150%">
           <feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#2b1b0a" flood-opacity="0.34"/>
         </filter>
-        <filter id="pieceShadow" x="-35%" y="-35%" width="170%" height="170%">
-          <feDropShadow dx="0" dy="3.2" stdDeviation="2.4" flood-color="#1d1309" flood-opacity="0.42"/>
+        <filter id="pieceShadow" x="-40%" y="-40%" width="180%" height="180%">
+          <feDropShadow dx="0" dy="3.4" stdDeviation="2.6" flood-color="#140d06" flood-opacity="0.5"/>
         </filter>
         <filter id="boardDropShadow" x="-6%" y="-6%" width="112%" height="114%">
           <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#2d2316" flood-opacity="0.26"/>
@@ -493,11 +545,10 @@ export function renderBoardSVG(state) {
           ${seamPaths}
           ${harborLayers}
         </g>
-        <!-- Crisp die-cut outer sea frame border -->
         <polygon points="${framePolyPts}" fill="none" stroke="#114468" stroke-width="3.5" stroke-linejoin="round"/>
       </g>
 
-      <!-- Land Terrain Hexes -->
+      <!-- Land Terrain & Interior Lake Hexes -->
       <g class="hex-layer">
         ${hexLayers}
       </g>

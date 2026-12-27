@@ -26,15 +26,15 @@
       </select>
     </label>
 
-    <label class="ctrl">
-      <span>Board</span>
-      <select id="shapeSelect" aria-label="Board shape and size">
-        <option value="19" selected>19 tiles (3-3-3-3-3-3)</option>
-        <option value="24">24 tiles (4-3-3-4-3-3)</option>
-        <option value="27">27 tiles (4-3-4-3-4-3)</option>
-        <option value="29">29 tiles (5-3-3-5-3-3)</option>
-        <option value="30">30 tiles (4-4-3-4-4-3)</option>
-      </select>
+    <label class="ctrl ctrl-slider">
+      <span>Tiles</span>
+      <input id="tilesSlider" type="range" min="12" max="30" step="1" value="19" aria-label="Number of tiles" />
+      <span id="tilesValue" class="tiles-readout">19</span>
+    </label>
+
+    <label class="ctrl ctrl-toggle">
+      <input id="noDesertsToggle" type="checkbox" aria-label="Remove deserts when possible" />
+      <span>No deserts</span>
     </label>
 
     <label class="ctrl">

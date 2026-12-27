@@ -10,99 +10,194 @@ export const PIPS = {
 
 export const RESOURCES = ['forest', 'hills', 'pasture', 'fields', 'mountains'];
 
+// Physical box inventory: Base Game + 5-6 Player Expansion
+const BASE_RESOURCES = { forest: 4, pasture: 4, fields: 4, hills: 3, mountains: 3 };
+const MAX_RESOURCES  = { forest: 6, pasture: 6, fields: 6, hills: 5, mountains: 5 };
+export const MAX_RESOURCE_TILES = 28;
+export const MAX_DESERTS = 2;
+
+const BASE_NUMBERS = [2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12];
+const EXPANSION_NUMBERS_BALANCED = [6, 8, 5, 9, 4, 10, 3, 11, 2, 12];
+const DROP_PAIR_ORDER = [
+  [2, 12],
+  [3, 11],
+  [4, 10],
+  [5, 9],
+];
+
 // Official 2025 6th-Edition player colors (Purple replaced Brown in 6th Ed)
 export const PLAYER_COLORS = [
-  { id: 'red',    name: 'Red',    fill: '#d82939', top: '#ee4858', side: '#9e1925', stroke: '#231718' },
-  { id: 'blue',   name: 'Blue',   fill: '#2c63b8', top: '#4a83da', side: '#1b4180', stroke: '#16202e' },
-  { id: 'orange', name: 'Orange', fill: '#e87420', top: '#fa9446', side: '#b2510d', stroke: '#29190e' },
-  { id: 'white',  name: 'White',  fill: '#efeae0', top: '#ffffff', side: '#c6beae', stroke: '#231f1a' },
-  { id: 'green',  name: 'Green',  fill: '#2c8644', top: '#46a860', side: '#1b5c2c', stroke: '#132618' },
-  { id: 'purple', name: 'Purple', fill: '#7d3794', top: '#9f55b8', side: '#552068', stroke: '#221129' },
+  { id: 'red',    name: 'Red',    fill: '#e02838', top: '#ff5261', side: '#991420', stroke: '#1f1213' },
+  { id: 'blue',   name: 'Blue',   fill: '#2465c9', top: '#4f92f2', side: '#143c7a', stroke: '#101b2c' },
+  { id: 'orange', name: 'Orange', fill: '#ef761a', top: '#ffa04c', side: '#ad4d08', stroke: '#27160a' },
+  { id: 'white',  name: 'White',  fill: '#f4efe4', top: '#ffffff', side: '#bdb4a2', stroke: '#221c16' },
+  { id: 'green',  name: 'Green',  fill: '#239142', top: '#47bc68', side: '#135c28', stroke: '#0f2415' },
+  { id: 'purple', name: 'Purple', fill: '#8834a6', top: '#b159d1', side: '#521a66', stroke: '#1f0d26' },
 ];
 
 // All 5 closed shapes physically buildable with the 6 Base + 4 Expansion 6th-Ed sea frame pieces
 export const SHAPES = {
   '19': {
     id: '19',
+    capacity: 19,
     name: '19 Hexes (3-3-3-3-3-3)',
-    short: '19',
+    sidesLabel: '3-3-3-3-3-3',
     sides: [3, 3, 3, 3, 3, 3],
     bounds: { qMin: -2, qMax: 2, rMin: -2, rMax: 2, uMin: -2, uMax: 2 },
-    getTiles: () => ({
-      forest: 4, pasture: 4, fields: 4, hills: 3, mountains: 3, desert: 1,
-    }),
-    getNumbers: () => [2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12],
   },
   '24': {
     id: '24',
+    capacity: 24,
     name: '24 Hexes (4-3-3-4-3-3)',
-    short: '24',
+    sidesLabel: '4-3-3-4-3-3',
     sides: [4, 3, 3, 4, 3, 3],
     bounds: { qMin: -2, qMax: 3, rMin: -2, rMax: 2, uMin: -2, uMax: 3 },
-    getTiles: () => ({
-      forest: 5, pasture: 5, fields: 5, hills: 4, mountains: 4, desert: 1,
-    }),
-    getNumbers: () => [
-      2, 3, 3, 4, 4, 4, 5, 5, 6, 6, 6, 8, 8, 8, 9, 9, 10, 10, 10, 11, 11, 12,
-      Math.random() < 0.5 ? 5 : 9,
-    ],
   },
   '27': {
     id: '27',
+    capacity: 27,
     name: '27 Hexes (4-3-4-3-4-3)',
-    short: '27',
+    sidesLabel: '4-3-4-3-4-3',
     sides: [4, 3, 4, 3, 4, 3],
     bounds: { qMin: -2, qMax: 3, rMin: -2, rMax: 3, uMin: -2, uMax: 3 },
-    getTiles: () => ({
-      forest: 5, pasture: 5, fields: 5, hills: 5, mountains: 5, desert: 2,
-    }),
-    getNumbers: () => [
-      2, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 12,
-      Math.random() < 0.5 ? 3 : 11,
-    ],
   },
   '29': {
     id: '29',
+    capacity: 29,
     name: '29 Hexes (5-3-3-5-3-3)',
-    short: '29',
+    sidesLabel: '5-3-3-5-3-3',
     sides: [5, 3, 3, 5, 3, 3],
     bounds: { qMin: -2, qMax: 4, rMin: -2, rMax: 2, uMin: -2, uMax: 4 },
-    getTiles: () => {
-      const extraPasture = Math.random() < 0.5;
-      return {
-        forest: 6,
-        pasture: extraPasture ? 6 : 5,
-        fields: extraPasture ? 5 : 6,
-        hills: 5,
-        mountains: 5,
-        desert: 2,
-      };
-    },
-    getNumbers: () => {
-      const dropTwo = Math.random() < 0.5;
-      return [
-        ...(dropTwo ? [2] : [2, 2]),
-        3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6,
-        8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11,
-        ...(dropTwo ? [12, 12] : [12]),
-      ];
-    },
   },
   '30': {
     id: '30',
+    capacity: 30,
     name: '30 Hexes (4-4-3-4-4-3)',
-    short: '30',
+    sidesLabel: '4-4-3-4-4-3',
     sides: [4, 4, 3, 4, 4, 3],
     bounds: { qMin: -2, qMax: 3, rMin: -3, rMax: 2, uMin: -3, uMax: 3 },
-    getTiles: () => ({
-      forest: 6, pasture: 6, fields: 6, hills: 5, mountains: 5, desert: 2,
-    }),
-    getNumbers: () => [
-      2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6,
-      8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12,
-    ],
   },
 };
+
+const SHAPE_ORDER = ['19', '24', '27', '29', '30'];
+
+export function smallestShapeForTileCount(tileCount) {
+  for (const id of SHAPE_ORDER) {
+    if (SHAPES[id].capacity >= tileCount) return id;
+  }
+  return '30';
+}
+
+// Compute exact resource / desert / lake composition for a requested tile count & desert toggle.
+// Always picks the smallest frame shape that fits tileCount, fills remaining slots with deserts
+// first (up to 2), and uses flipped-over interior lakes once deserts run out.
+export function computeBoardSpec(tileCount = 19, removeDeserts = false) {
+  const clamped = Math.max(12, Math.min(30, Math.round(Number(tileCount) || 19)));
+  const shapeId = smallestShapeForTileCount(clamped);
+  const shape = SHAPES[shapeId];
+  const capacity = shape.capacity;
+
+  let resourceCount;
+  if (removeDeserts) {
+    // Use resource tiles to replace deserts whenever there are enough tiles to fill the space
+    resourceCount = Math.min(MAX_RESOURCE_TILES, clamped);
+  } else {
+    // Keep normal desert reserve (1 on <=24-hex layouts, 2 on 25-30-hex layouts)
+    const normalDeserts = clamped >= 25 ? 2 : 1;
+    resourceCount = Math.min(MAX_RESOURCE_TILES, Math.max(0, clamped - normalDeserts));
+  }
+
+  const remaining = capacity - resourceCount;
+  const desertCount = Math.min(MAX_DESERTS, remaining);
+  const lakeCount = remaining - desertCount;
+
+  return {
+    tileCount: clamped,
+    shapeId,
+    capacity,
+    sidesLabel: shape.sidesLabel,
+    resourceCount,
+    desertCount,
+    lakeCount,
+    removeDeserts: Boolean(removeDeserts),
+  };
+}
+
+export function buildResourceCounts(resourceCount) {
+  const counts = { ...BASE_RESOURCES };
+  let total = 18;
+
+  if (resourceCount > total) {
+    // Add extra tiles evenly across available expansion tiles (capped at physical box max 6/6/6/5/5)
+    while (total < resourceCount) {
+      const avail = RESOURCES.filter((r) => counts[r] < MAX_RESOURCES[r]);
+      if (avail.length === 0) break;
+      avail.sort((a, b) => (counts[a] - counts[b]) + (Math.random() - 0.5) * 0.6);
+      counts[avail[0]]++;
+      total++;
+    }
+  } else if (resourceCount < total) {
+    // Trim evenly while keeping at least 2 of every resource whenever possible
+    while (total > resourceCount) {
+      const avail = RESOURCES.filter((r) => counts[r] > 2);
+      const pool = avail.length > 0 ? avail : RESOURCES.filter((r) => counts[r] > 1);
+      if (pool.length === 0) break;
+      pool.sort((a, b) => (counts[b] - counts[a]) + (Math.random() - 0.5) * 0.6);
+      counts[pool[0]]--;
+      total--;
+    }
+  }
+
+  return counts;
+}
+
+export function buildNumberPool(resourceCount) {
+  if (resourceCount === 18) return BASE_NUMBERS.slice();
+  if (resourceCount === 28) return BASE_NUMBERS.concat(EXPANSION_NUMBERS_BALANCED);
+
+  if (resourceCount > 18) {
+    const extra = resourceCount - 18;
+    const nums = BASE_NUMBERS.slice();
+    // Add pairs in balanced order so highs & lows scale together
+    const addPairs = [
+      [5, 9],
+      [4, 10],
+      [6, 8],
+      [3, 11],
+      [2, 12],
+    ];
+    const picked = [];
+    for (const [a, b] of addPairs) {
+      if (picked.length + 2 <= extra) {
+        picked.push(a, b);
+      } else if (picked.length < extra) {
+        picked.push(Math.random() < 0.5 ? a : b);
+      }
+    }
+    return nums.concat(picked);
+  }
+
+  // resourceCount < 18: drop symmetric high/low/mid pairs cleanly from base 18
+  const nums = BASE_NUMBERS.slice();
+  let toDrop = 18 - resourceCount;
+  for (const [a, b] of DROP_PAIR_ORDER) {
+    if (toDrop <= 0) break;
+    if (toDrop >= 2) {
+      const ia = nums.indexOf(a);
+      if (ia !== -1) nums.splice(ia, 1);
+      const ib = nums.indexOf(b);
+      if (ib !== -1) nums.splice(ib, 1);
+      toDrop -= 2;
+    } else {
+      const pick = Math.random() < 0.5 ? a : b;
+      const ip = nums.indexOf(pick);
+      if (ip !== -1) nums.splice(ip, 1);
+      toDrop -= 1;
+    }
+  }
+  while (nums.length > resourceCount) nums.pop();
+  return nums;
+}
 
 export function recommendedSettlements(players, shapeId) {
   const hexCount = Number(shapeId);
@@ -148,6 +243,10 @@ function hexCorner(cx, cy, r, k) {
   return { x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) };
 }
 
+function isNonResource(t) {
+  return t === 'desert' || t === 'lake';
+}
+
 export function buildTopology(shapeId) {
   const shape = SHAPES[shapeId] || SHAPES['19'];
   const { qMin, qMax, rMin, rMax, uMin, uMax } = shape.bounds;
@@ -186,6 +285,8 @@ export function buildTopology(shapeId) {
     edgeIds: [],
     neighbors: [],
     neighborByDir: [null, null, null, null, null, null],
+    isCoast: false,
+    isInterior: false,
   }));
 
   const hexByQR = new Map();
@@ -209,6 +310,9 @@ export function buildTopology(shapeId) {
         h.neighbors.push(nb.idx);
       }
     }
+    // Interior hexes are surrounded on all 6 sides (at least 1 tile inside the perimeter)
+    h.isInterior = h.neighbors.length === 6;
+    h.isCoast = !h.isInterior;
   }
 
   // Build deduplicated vertices and edges
@@ -303,7 +407,6 @@ export function buildTopology(shapeId) {
     const vStart = h.vertexIds[curDir];
     const vEnd = h.vertexIds[(curDir + 1) % 6];
     const edgeIdx = h.edgeIds[curDir];
-    // Outward normal pointing from hex center perpendicular to coastal edge
     const eObj = edges[edgeIdx];
     let nx = eObj.mx - h.x;
     let ny = eObj.my - h.y;
@@ -349,7 +452,6 @@ export function buildTopology(shapeId) {
   let extIdx = 0;
 
   for (let side = 0; side < 6; side++) {
-    // Seam at the start of Base Piece (side)
     seams.push({ coastIndex: cursor, pieceId: BASE_FRAME_PIECES[side].id });
 
     const basePiece = BASE_FRAME_PIECES[side];
@@ -388,7 +490,7 @@ export function buildTopology(shapeId) {
     vertices[hb.v2].harbor = { type: hb.type, ratio: hb.ratio };
   }
 
-  // Identify all 3-hex interior triangles (vertices touching 3 land hexes)
+  // Identify all 3-hex interior triangles (vertices touching 3 hexes)
   const triangles = vertices
     .filter((v) => v.hexes.length === 3)
     .map((v) => v.hexes);
@@ -423,32 +525,42 @@ export function buildTopology(shapeId) {
     triangles,
     distMatrix,
     boardDiameter: maxPairDist,
+    interiorHexIds: hexes.filter((h) => h.isInterior).map((h) => h.idx),
   };
 }
 
-// Check user's terrain rules:
-// 1. Never a triangle of 3 of the same resource (and cap max connected same-resource cluster <= 3)
-// 2. Same resource can touch, as long as there is at least some on the other end of the map
-// 3. Multiple deserts never touch and stay spread apart
-function validateAndScoreTerrains(topo, terrains) {
+// Check terrain rules:
+// 1. Lakes MUST be strictly interior (at least 1 tile inside the perimeter).
+// 2. Never a triangle of 3 of the same resource (and cap max connected same-resource cluster <= 3).
+// 3. Same resource can touch, as long as there is at least some on the other end of the map.
+// 4. Multiple deserts never touch and stay spread apart (deserts may sit on the perimeter).
+function validateAndScoreTerrains(topo, terrains, relaxSpread = false) {
   const { hexes, triangles, boardDiameter } = topo;
 
-  // Rule 1: Never a triangle of 3 of the same terrain
-  for (const [a, b, c] of triangles) {
-    if (terrains[a] === terrains[b] && terrains[b] === terrains[c]) {
+  // Rule 1: Lakes strictly interior
+  for (let i = 0; i < terrains.length; i++) {
+    if (terrains[i] === 'lake' && !hexes[i].isInterior) {
       return null;
     }
   }
 
-  // Check deserts separation
+  // Rule 2: Never a triangle of 3 of the same resource
+  for (const [a, b, c] of triangles) {
+    const ta = terrains[a];
+    if (!isNonResource(ta) && ta === terrains[b] && ta === terrains[c]) {
+      return null;
+    }
+  }
+
   const deserts = [];
   const byRes = { forest: [], hills: [], pasture: [], fields: [], mountains: [] };
   for (let i = 0; i < terrains.length; i++) {
     const t = terrains[i];
     if (t === 'desert') deserts.push(i);
-    else byRes[t].push(i);
+    else if (t !== 'lake') byRes[t].push(i);
   }
 
+  // Keep multiple deserts apart when possible
   if (deserts.length >= 2) {
     for (let i = 0; i < deserts.length; i++) {
       for (let j = i + 1; j < deserts.length; j++) {
@@ -456,16 +568,16 @@ function validateAndScoreTerrains(topo, terrains) {
         const b = deserts[j];
         if (hexes[a].neighbors.includes(b)) return null;
         const dist = Math.hypot(hexes[a].x - hexes[b].x, hexes[a].y - hexes[b].y);
-        if (dist < 0.42 * boardDiameter) return null;
+        if (!relaxSpread && dist < 0.40 * boardDiameter) return null;
       }
     }
   }
 
-  // Connected component size check (allow pairs of 2 freely, allow rare bent 3, ban 4+)
+  // Connected component size check for resources (allow pairs of 2 freely, rare bent 3, ban 4+)
   const visited = new Uint8Array(terrains.length);
   let cluster3Penalty = 0;
   for (let i = 0; i < terrains.length; i++) {
-    if (visited[i] || terrains[i] === 'desert') continue;
+    if (visited[i] || isNonResource(terrains[i])) continue;
     const t = terrains[i];
     const stack = [i];
     visited[i] = 1;
@@ -480,15 +592,17 @@ function validateAndScoreTerrains(topo, terrains) {
         }
       }
     }
-    if (size > 3) return null;
+    if (size > (relaxSpread ? 4 : 3)) return null;
     if (size === 3) cluster3Penalty += 8;
   }
 
-  // Rule 2: Every resource must span to the other end of the map
+  // Rule 3: Every resource must span to the other end of the map
   let spreadScore = 0;
+  const minSpanRatio = relaxSpread ? 0.40 : 0.55;
   for (const res of RESOURCES) {
     const idxs = byRes[res];
-    // Find tile farthest from board center (0,0)
+    if (idxs.length < 2) continue;
+
     let farIdx = idxs[0];
     let farNorm2 = -1;
     for (const i of idxs) {
@@ -515,9 +629,8 @@ function validateAndScoreTerrains(topo, terrains) {
       }
     }
 
-    // Must reach across at least 55% of board diameter and have a tile in the opposite hemisphere
-    if (maxSpan < 0.55 * boardDiameter) return null;
-    if (farNorm2 > 1e-3 && minDot > -0.15 * farNorm2) return null;
+    if (maxSpan < minSpanRatio * boardDiameter) return null;
+    if (!relaxSpread && farNorm2 > 1e-3 && minDot > -0.15 * farNorm2) return null;
 
     spreadScore += (maxSpan / boardDiameter) * 10;
   }
@@ -525,28 +638,60 @@ function validateAndScoreTerrains(topo, terrains) {
   return spreadScore - cluster3Penalty;
 }
 
-function generateValidTerrains(topo) {
-  const counts = topo.shape.getTiles();
+function sampleTerrainLayout(topo, resCounts, desertCount, lakeCount) {
+  const { hexes, interiorHexIds } = topo;
+  const terrains = new Array(hexes.length).fill(null);
+
+  // Place lakes strictly on interior hexes (at least 1 tile inside the perimeter)
+  const chosenLakes = shuffle(interiorHexIds).slice(0, Math.min(lakeCount, interiorHexIds.length));
+  const lakeSet = new Set(chosenLakes);
+  for (const idx of chosenLakes) terrains[idx] = 'lake';
+
+  // Remaining slots hold resources + deserts (deserts CAN be on the perimeter or interior)
   const pool = [];
-  for (const [type, count] of Object.entries(counts)) {
+  for (const [type, count] of Object.entries(resCounts)) {
     for (let i = 0; i < count; i++) pool.push(type);
   }
+  for (let i = 0; i < desertCount; i++) pool.push('desert');
+
+  const shuffledPool = shuffle(pool);
+  let p = 0;
+  for (let i = 0; i < hexes.length; i++) {
+    if (!lakeSet.has(i)) {
+      terrains[i] = shuffledPool[p++] || 'desert';
+    }
+  }
+  return terrains;
+}
+
+function generateValidTerrains(topo, spec) {
+  const resCounts = buildResourceCounts(spec.resourceCount);
 
   let best = null;
   let bestScore = -Infinity;
-  // Generate several valid layouts and keep well-spread ones
-  for (let attempt = 0; attempt < 600; attempt++) {
-    const candidate = shuffle(pool);
-    const sc = validateAndScoreTerrains(topo, candidate);
+
+  // Pass 1: strict rules (always keeps lakes strictly interior)
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const candidate = sampleTerrainLayout(topo, resCounts, spec.desertCount, spec.lakeCount);
+    const sc = validateAndScoreTerrains(topo, candidate, false);
     if (sc !== null) {
       if (sc > bestScore) {
         bestScore = sc;
         best = candidate;
       }
-      if (attempt >= 45 && best !== null) break;
+      if (attempt >= 45 && best !== null) return best;
     }
   }
-  return best || shuffle(pool);
+  if (best) return best;
+
+  // Pass 2: relaxed spread for lake-heavy small maps (still strictly keeps lakes interior & bans triangles)
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const candidate = sampleTerrainLayout(topo, resCounts, spec.desertCount, spec.lakeCount);
+    const sc = validateAndScoreTerrains(topo, candidate, true);
+    if (sc !== null) return candidate;
+  }
+
+  return sampleTerrainLayout(topo, resCounts, spec.desertCount, spec.lakeCount);
 }
 
 // Place numbers with strict high/low/same separation and Wood + Brick high-probability bias
@@ -565,13 +710,11 @@ function placeAndScoreNumbers(topo, terrains, rawNumbers, strictLowGap) {
     }
   }
 
-  // Sort numbers so tightest constraints (6, 8, 2, 12) are placed first with biased domain ordering
-  const nonDesertHexes = [];
+  const playableHexes = [];
   for (let i = 0; i < hexes.length; i++) {
-    if (terrains[i] !== 'desert') nonDesertHexes.push(i);
+    if (!isNonResource(terrains[i])) playableHexes.push(i);
   }
 
-  // Build token list prioritized by constraint tightness: 6/8 first, then 2/12, then 5/9, then 3/11, then 4/10
   const priority = (n) => {
     if (n === 6 || n === 8) return 0;
     if (n === 2 || n === 12) return 1;
@@ -580,25 +723,21 @@ function placeAndScoreNumbers(topo, terrains, rawNumbers, strictLowGap) {
     return 4;
   };
   const tokens = shuffle(rawNumbers).sort((a, b) => priority(a) - priority(b));
+  const numbers = new Int8Array(hexes.length);
 
-  const numbers = new Int8Array(hexes.length); // 0 = desert / unassigned
-
-  // Weighted shuffle of candidate hex slots so high numbers favor Hills (Brick) & Forest (Wood),
-  // and low numbers (2, 12, 3, 11) favor Pasture/Fields/Mountains instead of Brick/Wood
+  // Weighted shuffle of candidate hex slots: bias high numbers toward Brick & Wood
   const orderHexSlotsForToken = (tok) => {
     const p = PIPS[tok];
     const scored = [];
-    for (const hIdx of nonDesertHexes) {
+    for (const hIdx of playableHexes) {
       if (numbers[hIdx] !== 0) continue;
       const t = terrains[hIdx];
       let w = Math.random() * 2.8;
       if (p >= 4) {
-        // High probability (6, 8, 5, 9): bias toward Brick & Wood!
         if (t === 'hills') w += p === 5 ? 1.85 : 1.35;
         else if (t === 'forest') w += p === 5 ? 1.55 : 1.15;
         else w += 0.65;
       } else if (p <= 2) {
-        // Low probability (2, 12, 3, 11): steer away from Brick & Wood
         if (t === 'hills') w -= 1.35;
         else if (t === 'forest') w -= 1.1;
         else w += 0.65;
@@ -609,23 +748,19 @@ function placeAndScoreNumbers(topo, terrains, rawNumbers, strictLowGap) {
     return scored.map((s) => s.hIdx);
   };
 
-  const canPlace = (hIdx, tok) => {
+  const canPlace = (hIdx, tok, enforceOwnPort = true, enforceSame = true) => {
     const isRed = tok === 6 || tok === 8;
     const isVeryLow = tok === 2 || tok === 12;
     const isLow = isVeryLow || tok === 3 || tok === 11;
 
-    if (isRed && ownPortHex[hIdx]) return false;
+    if (enforceOwnPort && isRed && ownPortHex[hIdx]) return false;
 
     for (const nb of hexes[hIdx].neighbors) {
       const nbTok = numbers[nb];
       if (nbTok === 0) continue;
-      // Never put identical numbers next to each other
-      if (nbTok === tok) return false;
-      // Never put high numbers (6 or 8) next to each other
+      if (enforceSame && nbTok === tok) return false;
       if (isRed && (nbTok === 6 || nbTok === 8)) return false;
-      // Never put low numbers (2 or 12) next to each other
       if (isVeryLow && (nbTok === 2 || nbTok === 12)) return false;
-      // In strict mode, also keep 2/12 off 3/11 so low-number dead zones never form
       if (strictLowGap) {
         const nbVeryLow = nbTok === 2 || nbTok === 12;
         const nbLow = nbVeryLow || nbTok === 3 || nbTok === 11;
@@ -638,14 +773,14 @@ function placeAndScoreNumbers(topo, terrains, rawNumbers, strictLowGap) {
   let backtracks = 0;
   const maxBacktracks = 1400;
 
-  const solve = (idx) => {
+  const solve = (idx, enforceOwnPort, enforceSame) => {
     if (idx === tokens.length) return true;
     const tok = tokens[idx];
     const candidates = orderHexSlotsForToken(tok);
     for (const hIdx of candidates) {
-      if (canPlace(hIdx, tok)) {
+      if (canPlace(hIdx, tok, enforceOwnPort, enforceSame)) {
         numbers[hIdx] = tok;
-        if (solve(idx + 1)) return true;
+        if (solve(idx + 1, enforceOwnPort, enforceSame)) return true;
         numbers[hIdx] = 0;
         if (++backtracks > maxBacktracks) return false;
       }
@@ -653,8 +788,10 @@ function placeAndScoreNumbers(topo, terrains, rawNumbers, strictLowGap) {
     return false;
   };
 
-  if (!solve(0)) return null;
-  return Array.from(numbers);
+  if (solve(0, true, true)) return Array.from(numbers);
+  backtracks = 0;
+  if (!strictLowGap && solve(0, false, true)) return Array.from(numbers);
+  return null;
 }
 
 function evaluateCompleteBoard(topo, terrains, numbers) {
@@ -663,12 +800,12 @@ function evaluateCompleteBoard(topo, terrains, numbers) {
   const tileCounts = { forest: 0, hills: 0, pasture: 0, fields: 0, mountains: 0 };
   const maxPipOnRes = { forest: 0, hills: 0, pasture: 0, fields: 0, mountains: 0 };
 
-  let lowNextToDesert = 0;
+  let lowNextToEmpty = 0;
   let lowNextToLow = 0;
 
   for (let i = 0; i < hexes.length; i++) {
     const t = terrains[i];
-    if (t === 'desert') continue;
+    if (isNonResource(t)) continue;
     const tok = numbers[i];
     const p = PIPS[tok] || 0;
     pipSums[t] += p;
@@ -676,34 +813,33 @@ function evaluateCompleteBoard(topo, terrains, numbers) {
     if (p > maxPipOnRes[t]) maxPipOnRes[t] = p;
 
     for (const nb of hexes[i].neighbors) {
-      if (terrains[nb] === 'desert' && p === 1) {
-        lowNextToDesert++;
-      } else if (nb > i && terrains[nb] !== 'desert') {
+      if (isNonResource(terrains[nb]) && p === 1) {
+        lowNextToEmpty++;
+      } else if (nb > i && !isNonResource(terrains[nb])) {
         const pNb = PIPS[numbers[nb]] || 0;
         if (p <= 2 && pNb <= 2) lowNextToLow++;
       }
     }
   }
 
-  // Ensure every single resource has at least one solid producer (5, 6, 8, or 9 -> >= 4 pips)
   for (const r of RESOURCES) {
-    if (maxPipOnRes[r] < 4) return -1e9;
+    if (tileCounts[r] > 0 && maxPipOnRes[r] < 4) return -1e9;
   }
 
-  const avgHills = pipSums.hills / tileCounts.hills;
-  const avgForest = pipSums.forest / tileCounts.forest;
-  const avgOre = pipSums.mountains / tileCounts.mountains;
-  const avgWheat = pipSums.fields / tileCounts.fields;
-  const avgSheep = pipSums.pasture / tileCounts.pasture;
+  const avgHills = tileCounts.hills ? pipSums.hills / tileCounts.hills : 3;
+  const avgForest = tileCounts.forest ? pipSums.forest / tileCounts.forest : 3;
+  const avgOre = tileCounts.mountains ? pipSums.mountains / tileCounts.mountains : 3;
+  const avgWheat = tileCounts.fields ? pipSums.fields / tileCounts.fields : 3;
+  const avgSheep = tileCounts.pasture ? pipSums.pasture / tileCounts.pasture : 3;
 
   let score = 0;
 
-  // Reward strong Brick & Wood probability bias (fast road/settlement expansion!)
+  // Reward strong Brick & Wood probability bias
   score += Math.min(4.25, avgHills) * 14 + Math.min(4.05, avgForest) * 12;
   if (maxPipOnRes.hills === 5) score += 12;
   if (maxPipOnRes.forest === 5) score += 12;
 
-  // Keep Ore, Wheat, Sheep healthy & balanced relative to each other (not starved)
+  // Keep Ore, Wheat, Sheep healthy & balanced
   for (const avgOther of [avgOre, avgWheat, avgSheep]) {
     if (avgOther < 2.45) score -= (2.45 - avgOther) * 55;
     if (avgOther > avgHills + 0.2) score -= (avgOther - avgHills) * 16;
@@ -712,30 +848,27 @@ function evaluateCompleteBoard(topo, terrains, numbers) {
   const otherSpread = Math.max(avgOre, avgWheat, avgSheep) - Math.min(avgOre, avgWheat, avgSheep);
   score -= otherSpread * 14;
 
-  // Penalize low numbers next to desert or other low numbers
-  score -= lowNextToDesert * 10;
+  score -= lowNextToEmpty * 10;
   score -= lowNextToLow * 12;
 
-  // Evaluate 3-hex intersection pip distribution (avoid >12 pip mega-spots and <5 pip dead spots)
   const triPips = [];
   for (const v of vertices) {
     if (v.hexes.length === 3) {
       let vp = 0;
-      let hasDesert = false;
+      let hasEmpty = false;
       for (const hIdx of v.hexes) {
-        if (terrains[hIdx] === 'desert') hasDesert = true;
+        if (isNonResource(terrains[hIdx])) hasEmpty = true;
         else vp += PIPS[numbers[hIdx]] || 0;
       }
       triPips.push(vp);
       if (vp > 13) score -= (vp - 12) * 30;
       else if (vp === 13) score -= 14;
-      if (!hasDesert && vp <= 4) score -= (5 - vp) * 18;
+      if (!hasEmpty && vp <= 4) score -= (5 - vp) * 18;
     }
   }
 
   triPips.sort((a, b) => b - a);
   if (triPips.length >= 8) {
-    // Tight spread across the top 8-12 playable spots makes every player's start fair
     const topSlice = triPips.slice(0, Math.min(12, triPips.length));
     const spread = topSlice[0] - topSlice[topSlice.length - 1];
     score -= spread * 4.5;
@@ -751,7 +884,7 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
   const { vertices, edges, distMatrix } = topo;
   const totalNeeded = playerCount * settlementsPerPlayer;
 
-  // Pre-score individual vertices
+  // Pre-score individual vertices (ignoring desert & lake for pip/resource production)
   const vMeta = vertices.map((v) => {
     let pips = 0;
     const resList = [];
@@ -759,7 +892,7 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
     let landHexes = 0;
     for (const hIdx of v.hexes) {
       const t = terrains[hIdx];
-      if (t !== 'desert') {
+      if (!isNonResource(t)) {
         const tok = numbers[hIdx];
         const p = PIPS[tok] || 0;
         pips += p;
@@ -772,8 +905,7 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
     if (v.harbor) {
       harborBonus = v.harbor.ratio === 3 ? 1.5 : 1.9;
     }
-    // Strongly avoid 1-hex outer tips unless forced
-    const hexCountBonus = landHexes === 3 ? 1.4 : landHexes === 2 ? 0.0 : -4.5;
+    const hexCountBonus = landHexes === 3 ? 1.4 : landHexes === 2 ? 0.0 : landHexes === 1 ? -4.5 : -12;
     const baseQuality = pips + harborBonus + hexCountBonus;
     return {
       idx: v.idx,
@@ -786,15 +918,21 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
     };
   });
 
-  // Sort candidate vertices from strongest to weakest (excluding 0-pip desert tips)
-  const candidates = vMeta
+  // Prefer vertices producing >= 3 pips, falling back to any land-touching vertex if map is very lake-heavy
+  let candidates = vMeta
     .filter((m) => m.pips >= 3)
     .sort((a, b) => b.baseQuality - a.baseQuality)
     .map((m) => m.idx);
 
-  // Build an initial Distance-Rule-legal independent set of size totalNeeded
+  if (candidates.length < totalNeeded * 2) {
+    candidates = vMeta
+      .filter((m) => m.landHexes >= 1)
+      .sort((a, b) => b.baseQuality - a.baseQuality)
+      .map((m) => m.idx);
+  }
+
   const findInitialSet = () => {
-    for (let attempt = 0; attempt < 80; attempt++) {
+    for (let attempt = 0; attempt < 90; attempt++) {
       const pool = attempt === 0
         ? candidates.slice()
         : candidates
@@ -815,7 +953,6 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
         }
       }
     }
-    // Fallback across all vertices if board is extremely dense
     const allV = shuffle(vertices.map((v) => v.idx));
     const chosen = [];
     for (const vIdx of allV) {
@@ -827,7 +964,6 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
     return chosen;
   };
 
-  // Snake-draft order helper to initialize fair player partitions
   const assignSnake = (chosenSet) => {
     const sorted = chosenSet.slice().sort((a, b) => vMeta[b].baseQuality - vMeta[a].baseQuality);
     const byPlayer = Array.from({ length: playerCount }, () => []);
@@ -842,7 +978,6 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
     return byPlayer;
   };
 
-  // Score a full assignment: lower loss = fairer and higher quality
   const computeLoss = (byPlayer) => {
     const playerEffPips = new Float64Array(playerCount);
     const playerRawPips = new Float64Array(playerCount);
@@ -889,15 +1024,12 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
       for (const r of RESOURCES) {
         if (resMask[r] > 0) uniqueCount++;
       }
-      // Reward covering all 5 resources (like the 6th-Edition rulebook beginner setup!)
       diversityBonus += uniqueCount * 11;
       if (uniqueCount === 5) diversityBonus += 14;
 
-      // Complementary engine pairs: Wood + Brick and Wheat + Ore
       if (resMask.forest > 0 && resMask.hills > 0) diversityBonus += 10;
       if (resMask.fields > 0 && resMask.mountains > 0) diversityBonus += 9;
 
-      // Harbor synergy with owned production
       for (const hb of harborsOwned) {
         if (hb.ratio === 2 && resMask[hb.type] >= 4) {
           diversityBonus += 8;
@@ -925,7 +1057,6 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
       varRaw += diff * diff;
     }
 
-    // Heavily minimize pip spread across players while keeping total spot quality & resource coverage high
     const pipInequality = (maxRaw - minRaw) * 42 + (maxEff - minEff) * 18 + varRaw * 16;
     return pipInequality + selfCrowdPenalty - diversityBonus - totalQuality * 3.4;
   };
@@ -933,7 +1064,6 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
   let bestAssignment = null;
   let bestLoss = Infinity;
 
-  // Multi-start simulated annealing (fast: ~5-10 ms total)
   const starts = 4;
   for (let s = 0; s < starts; s++) {
     const initialSet = findInitialSet();
@@ -948,7 +1078,6 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
     for (let it = 0; it < iters; it++) {
       temp *= 0.991;
       if (Math.random() < 0.58 && playerCount > 1) {
-        // Move A: Swap two settlements between two different players
         const p1 = (Math.random() * playerCount) | 0;
         let p2 = (Math.random() * (playerCount - 1)) | 0;
         if (p2 >= p1) p2++;
@@ -967,7 +1096,6 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
           byPlayer[p1][k1] = tmp;
         }
       } else {
-        // Move B: Move one settlement to an unoccupied Distance-Rule-valid vertex
         const p = (Math.random() * playerCount) | 0;
         const k = (Math.random() * settlementsPerPlayer) | 0;
         const oldV = byPlayer[p][k];
@@ -1003,7 +1131,6 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
 
   if (!bestAssignment) return [];
 
-  // Choose smart roads & starting-hand highlight (6th-Edition bold outline rule) for each player
   const allOccupied = new Set(bestAssignment.flat());
   const usedRoadTargetVertices = new Set();
   const placements = [];
@@ -1012,7 +1139,7 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
     const color = PLAYER_COLORS[p % PLAYER_COLORS.length];
     const spots = bestAssignment[p];
 
-    // Pick which settlement yields the starting resource cards (Rulebook Step 5: 3-hex diverse spot, ideally with wood/brick)
+    // Pick which settlement yields starting resource cards (most diverse 3-hex spot with Wood/Brick tie-break)
     let startHandIdx = 0;
     let bestHandScore = -Infinity;
     for (let k = 0; k < spots.length; k++) {
@@ -1030,18 +1157,19 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
       const vIdx = spots[k];
       const v = vertices[vIdx];
 
-      // Pick best outgoing road edge pointing toward open future settlement spots / harbors
       let bestEdgeIdx = v.edges[0];
       let bestRoadScore = -Infinity;
 
       for (const eIdx of v.edges) {
         const e = edges[eIdx];
         const uIdx = e.v1 === vIdx ? e.v2 : e.v1;
+        // Prefer edges bordering real land hexes rather than running solely between two lakes
+        const landAdj = e.hexes.filter((hi) => !isNonResource(terrains[hi])).length;
         let rScore = e.isCoast ? -1.5 : 2.0;
+        if (landAdj === 0) rScore -= 12.0;
 
         if (usedRoadTargetVertices.has(uIdx)) rScore -= 8.0;
 
-        // Inspect 2-step expansion targets w != vIdx adjacent to uIdx
         let bestTarget = 0;
         let openTargets = 0;
         for (const wIdx of vertices[uIdx].neighbors) {
@@ -1086,21 +1214,27 @@ export function placeFairSettlements(topo, terrains, numbers, playerCount, settl
   return placements;
 }
 
-export function generateBoard({ shapeId = '19', players = 4, settlementsPerPlayer = 2 } = {}) {
-  const topo = buildTopology(shapeId);
-  const rawNumbers = topo.shape.getNumbers();
+export function generateBoard({
+  tileCount = 19,
+  shapeId = null,
+  removeDeserts = false,
+  players = 4,
+  settlementsPerPlayer = 2,
+} = {}) {
+  const effectiveTileCount = shapeId !== null ? Number(shapeId) : Number(tileCount);
+  const spec = computeBoardSpec(effectiveTileCount, removeDeserts);
+  const topo = buildTopology(spec.shapeId);
+  const rawNumbers = buildNumberPool(spec.resourceCount);
 
   let bestBoard = null;
   let bestScore = -Infinity;
 
-  // Multi-candidate optimization loop: evaluate dozens of valid boards in ~20ms and pick the most fun & balanced
-  const budgetMs = 42;
+  const budgetMs = 45;
   const t0 = performance.now();
   let evaluated = 0;
 
   while (evaluated < 95 && (performance.now() - t0 < budgetMs || bestBoard === null)) {
-    const terrains = generateValidTerrains(topo);
-    // Try strict low-number separation first, fallback to standard separation only if needed
+    const terrains = generateValidTerrains(topo, spec);
     let numbers = placeAndScoreNumbers(topo, terrains, rawNumbers, true);
     if (!numbers) {
       numbers = placeAndScoreNumbers(topo, terrains, rawNumbers, false);
@@ -1118,6 +1252,18 @@ export function generateBoard({ shapeId = '19', players = 4, settlementsPerPlaye
     }
   }
 
+  // Absolute safety fallback if tight constraints prevented any solution
+  if (!bestBoard) {
+    const terrains = generateValidTerrains(topo, spec);
+    const numbers = new Array(topo.hexes.length).fill(0);
+    const nums = shuffle(rawNumbers);
+    let ni = 0;
+    for (let i = 0; i < terrains.length; i++) {
+      if (!isNonResource(terrains[i])) numbers[i] = nums[ni++] || 4;
+    }
+    bestBoard = { terrains, numbers };
+  }
+
   const settlements = placeFairSettlements(
     topo,
     bestBoard.terrains,
@@ -1128,11 +1274,12 @@ export function generateBoard({ shapeId = '19', players = 4, settlementsPerPlaye
 
   return {
     topo,
+    spec,
     terrains: bestBoard.terrains,
     numbers: bestBoard.numbers,
     settlements,
     players,
     settlementsPerPlayer,
-    shapeId,
+    shapeId: spec.shapeId,
   };
 }
