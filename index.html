@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catan Board Generator</title>
+  <link rel="preload" as="image" href="assets/ocean.jpg" />
+  <link rel="preload" as="image" href="assets/forest.jpg" />
+  <link rel="preload" as="image" href="assets/hills.jpg" />
+  <link rel="preload" as="image" href="assets/pasture.jpg" />
+  <link rel="preload" as="image" href="assets/fields.jpg" />
+  <link rel="preload" as="image" href="assets/mountains.jpg" />
+  <link rel="preload" as="image" href="assets/desert.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="toolbar">
+    <label class="ctrl">
+      <span>Players</span>
+      <select id="playersSelect" aria-label="Number of players">
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4" selected>4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+      </select>
+    </label>
+
+    <label class="ctrl">
+      <span>Board</span>
+      <select id="shapeSelect" aria-label="Board shape and size">
+        <option value="19" selected>19 tiles (3-3-3-3-3-3)</option>
+        <option value="24">24 tiles (4-3-3-4-3-3)</option>
+        <option value="27">27 tiles (4-3-4-3-4-3)</option>
+        <option value="29">29 tiles (5-3-3-5-3-3)</option>
+        <option value="30">30 tiles (4-4-3-4-4-3)</option>
+      </select>
+    </label>
+
+    <label class="ctrl">
+      <span>Settlements</span>
+      <select id="settlementsSelect" aria-label="Starting settlements per player">
+        <option value="2" selected>2 each</option>
+        <option value="3">3 each</option>
+        <option value="0">None</option>
+      </select>
+    </label>
+
+    <button id="generateBtn" type="button">Generate</button>
+  </header>
+
+  <main id="boardContainer" class="board-stage"></main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
